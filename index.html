@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historia y Desarrollo de la IA - XVII Fórum de Historia UCI</title>
+    
+    <!-- Fontsource Fonts -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.19/400.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.19/600.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5.0.19/700.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/merriweather@5.0.19/400.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/merriweather@5.0.19/700.css">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --bg-general: #f0f4f8;
+            --bg-alt: #ffffff;
+            --primary: #0a2f44;
+            --secondary: #e67e22;
+            --secondary-hover: #d35400;
+            --text-main: #1e2a36;
+            --text-light: #ffffff;
+            --shadow: 0 10px 30px rgba(10, 47, 68, 0.08);
+            --shadow-hover: 0 15px 40px rgba(10, 47, 68, 0.15);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-general: #0f172a;
+            --bg-alt: #1e293b;
+            --primary: #38bdf8;
+            --secondary: #f59e0b;
+            --secondary-hover: #d97706;
+            --text-main: #e2e8f0;
+            --text-light: #0f172a;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 15px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-general);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Merriweather', serif;
+            font-weight: 700;
+        }
+
+        /* Three.js Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Utilities */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            padding: 80px 0;
+            position: relative;
+        }
+
+        .section-alt {
+            background-color: var(--bg-alt);
+            box-shadow: var(--shadow);
+        }
+
+        .text-center { text-align: center; }
+        .text-primary { color: var(--primary); }
+        .text-secondary { color: var(--secondary); }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 32px;
+            background-color: var(--secondary);
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 126, 34, 0.4);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--secondary);
+            color: var(--secondary);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background-color: var(--secondary);
+            color: var(--text-light);
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 20px 80px;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            color: var(--primary);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+            color: var(--text-main);
+            margin-bottom: 40px;
+            min-height: 3em;
+            font-family: 'Merriweather', serif;
+            font-style: italic;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: var(--secondary);
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Introduction Section */
+        .intro-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        @media (min-width: 768px) {
+            .intro-grid {
+                grid-template-columns: 1fr 1fr;
+                align-items: center;
+            }
+        }
+
+        .quote-box {
+            background: linear-gradient(135deg, var(--primary), #1a4a6a);
+            color: var(--text-light);
+            padding: 40px;
+            border-radius: 16px;
+            position: relative;
+            box-shadow: var(--shadow);
+        }
+
+        .quote-box::before {
+            content: '\201C';
+            font-size: 6rem;
+            position: absolute;
+            top: -20px;
+            left: 20px;
+            color: var(--secondary);
+            opacity: 0.5;
+            font-family: 'Merriweather', serif;
+        }
+
+        .quote-box p {
+            font-size: 1.2rem;
+            font-style: italic;
+            position: relative;
+            z-index: 1;
+        }
+
+        .quote-author {
+            margin-top: 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            text-align: right;
+        }
+
+        /* Timeline Section */
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 60px auto 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--secondary), var(--primary));
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 20px;
+            }
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 50px;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-item {
+                justify-content: flex-start;
+                padding-left: 50px;
+            }
+        }
+
+        .timeline-content {
+            background-color: var(--bg-alt);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            width: 45%;
+            cursor: pointer;
+            transition: var(--transition);
+            border-left: 4px solid var(--secondary);
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .timeline-content {
+                width: 100%;
+            }
+        }
+
+        .timeline-content:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-left-color: var(--primary);
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: var(--secondary);
+            border: 4px solid var(--bg-general);
+            border-radius: 50%;
+            z-index: 2;
+            transition: var(--transition);
+        }
+
+        @media (max-width: 768px) {
+            .timeline-dot {
+                left: 20px;
+            }
+        }
+
+        .timeline-item:hover .timeline-dot {
+            background-color: var(--primary);
+            transform: translateX(-50%) scale(1.3);
+        }
+
+        .timeline-year {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        .timeline-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .timeline-desc {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            opacity: 0.9;
+        }
+
+        /* Opportunities Section */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .card {
+            background-color: var(--bg-alt);
+            padding: 35px 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-align: center;
+            border-top: 4px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+            border-top-color: var(--secondary);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 20px;
+        }
+
+        .card h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            opacity: 0.85;
+        }
+
+        /* Challenges Section */
+        .challenges-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        @media (min-width: 768px) {
+            .challenges-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .challenge-list {
+            list-style: none;
+        }
+
+        .challenge-list li {
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(10, 47, 68, 0.1);
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .challenge-list li i {
+            color: var(--secondary);
+            margin-top: 4px;
+        }
+
+        .proposal-box {
+            background-color: var(--primary);
+            color: var(--text-light);
+            padding: 40px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .proposal-box h3 {
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 47, 68, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: var(--bg-alt);
+            padding: 40px;
+            border-radius: 16px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            transform: scale(0.9);
+            transition: var(--transition);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--secondary);
+            transform: rotate(90deg);
+        }
+
+        .modal-year {
+            color: var(--secondary);
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-title {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .modal-desc {
+            color: var(--text-main);
+            line-height: 1.8;
+        }
+
+        /* Floating Buttons */
+        .floating-btns {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 999;
+        }
+
+        .float-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: var(--text-light);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(10, 47, 68, 0.3);
+            transition: var(--transition);
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+        }
+
+        .float-btn.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        .float-btn:hover {
+            background-color: var(--secondary);
+            transform: translateY(-3px);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--primary);
+            color: var(--text-light);
+            padding: 60px 0 30px;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .creators {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 20px;
+            font-family: 'Merriweather', serif;
+        }
+
+        .footer-info {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .footer-divider {
+            width: 60px;
+            height: 3px;
+            background-color: var(--secondary);
+            margin: 30px auto;
+            border-radius: 2px;
+        }
+
+        .copyright {
+            font-size: 0.85rem;
+            opacity: 0.6;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 480px) {
+            .section { padding: 60px 0; }
+            .hero { padding: 100px 20px 60px; }
+            .modal-content { padding: 30px 20px; }
+            .creators { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Three.js Background Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+        <div class="hero-content">
+            <h1 class="reveal">Historia, desarrollo y oportunidades de la Inteligencia Artificial</h1>
+            <div class="hero-subtitle reveal">
+                <span id="typewriter"></span><span class="cursor"></span>
+            </div>
+            <a href="#timeline" class="btn reveal">Explorar línea de tiempo</a>
+        </div>
+    </section>
+
+    <!-- Introduction Section -->
+    <section class="section section-alt" id="intro">
+        <div class="container">
+            <div class="text-center reveal">
+                <h2 class="text-primary">Contexto Histórico y Soberanía Tecnológica</h2>
+                <p style="max-width: 700px; margin: 20px auto; color: var(--text-main);">
+                    La Inteligencia Artificial no es un fenómeno reciente, sino el resultado de décadas de investigación, 
+                    desde las bases teóricas de Alan Turing hasta los modelos generativos actuales. En Cuba, y 
+                    particularmente en la Universidad de las Ciencias Informáticas (UCI), celebramos 24 años formando 
+                    profesionales comprometidos con el desarrollo tecnológico con identidad propia.
+                </p>
+            </div>
+            
+            <div class="intro-grid">
+                <div class="reveal">
+                    <p style="margin-bottom: 20px;">
+                        La Federación Estudiantil Universitaria (FEU) y la UCI han sido pioneras en comprender que la 
+                        tecnología no es neutral. En un mundo marcado por el colonialismo de datos y la guerra cultural, 
+                        desarrollar IA con valores revolucionarios y antimperialistas es un acto de soberanía.
+                    </p>
+                    <p>
+                        No se trata solo de adoptar herramientas extranjeras, sino de crear soluciones que respondan 
+                        a las necesidades de nuestro pueblo, preservando nuestra memoria histórica y fortaleciendo 
+                        nuestra independencia tecnológica.
+                    </p>
+                </div>
+                <div class="quote-box reveal">
+                    <p>"El futuro de Cuba tiene que ser necesariamente un futuro de hombres de ciencia."</p>
+                    <div class="quote-author">— Fidel Castro Ruz</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Timeline Section -->
+    <section class="section" id="timeline">
+        <div class="container">
+            <div class="text-center reveal">
+                <h2 class="text-primary">Línea de Tiempo Interactiva</h2>
+                <p style="margin-top: 15px; color: var(--text-main);">Haz clic en cada hito para conocer más detalles</p>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item reveal" onclick="openModal(0)">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">1950</div>
+                        <h3 class="timeline-title">El Test de Turing</h3>
+                        <p class="timeline-desc">Alan Turing propone la pregunta "¿Pueden pensar las máquinas?", estableciendo las bases filosóficas de la IA.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item reveal" onclick="openModal(1)">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">1956</div>
+                        <h3 class="timeline-title">Conferencia de Dartmouth</h3>
+                        <p class="timeline-desc">John McCarthy acuña el término "Inteligencia Artificial", marcando el nacimiento oficial de la disciplina.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item reveal" onclick="openModal(2)">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">1970s</div>
+                        <h3 class="timeline-title">El Invierno de la IA</h3>
+                        <p class="timeline-desc">Reducción drástica de la financiación y el interés debido a las limitaciones computacionales y expectativas exageradas.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item reveal" onclick="openModal(3)">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">1997</div>
+                        <h3 class="timeline-title">Deep Blue vs Kasparov</h3>
+                        <p class="timeline-desc">La computadora de IBM vence al campeón mundial de ajedrez, demostrando la potencia del cálculo simbólico.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item reveal" onclick="openModal(4)">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">2012</div>
+                        <h3 class="timeline-title">Revolución del Deep Learning</h3>
+                        <p class="timeline-desc">AlexNet gana ImageNet, impulsando el renacimiento de las redes neuronales profundas y el aprendizaje automático.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item reveal" onclick="openModal(5)">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">2020s</div>
+                        <h3 class="timeline-title">Era de la IA Generativa</h3>
+                        <p class="timeline-desc">Modelos de lenguaje y generación de contenido transforman la interacción humano-computadora a escala global.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-item reveal" onclick="openModal(6)">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <div class="timeline-year">2024</div>
+                        <h3 class="timeline-title">IA con Soberanía en Cuba</h3>
+                        <p class="timeline-desc">Primeros proyectos nacionales de IA desarrollados en la UCI y centros de investigación, enfocados en salud y agricultura.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Opportunities Section -->
+    <section class="section section-alt" id="opportunities">
+        <div class="container">
+            <div class="text-center reveal">
+                <h2 class="text-primary">Oportunidades Actuales y Futuras</h2>
+                <p style="margin-top: 15px; max-width: 700px; margin-left: auto; margin-right: auto;">
+                    La IA representa una palanca estratégica para el desarrollo sostenible de Cuba, siempre que se aplique con visión ética y propósito social.
+                </p>
+            </div>
+
+            <div class="cards-grid">
+                <div class="card reveal">
+                    <div class="card-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <h3>Educación Personalizada</h3>
+                    <p>Sistemas tutores inteligentes que adaptan el contenido al ritmo de cada estudiante, democratizando el acceso al conocimiento de calidad.</p>
+                </div>
+
+                <div class="card reveal">
+                    <div class="card-icon"><i class="fas fa-heartbeat"></i></div>
+                    <h3>Salud y Diagnóstico</h3>
+                    <p>Algoritmos de visión por computadora para detección temprana de enfermedades y optimización de recursos en el sistema nacional de salud.</p>
+                </div>
+
+                <div class="card reveal">
+                    <div class="card-icon"><i class="fas fa-landmark"></i></div>
+                    <h3>Patrimonio Cultural</h3>
+                    <p>Digitalización y restauración virtual de archivos históricos, preservando la memoria de la nación frente al paso del tiempo.</p>
+                </div>
+
+                <div class="card reveal">
+                    <div class="card-icon"><i class="fas fa-seedling"></i></div>
+                    <h3>Agricultura Inteligente</h3>
+                    <p>Monitoreo de cultivos mediante drones y análisis de datos para maximizar la producción de alimentos con recursos limitados.</p>
+                </div>
+
+                <div class="card reveal">
+                    <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
+                    <h3>Ciberseguridad</h3>
+                    <p>Defensa proactiva de la infraestructura crítica nacional mediante sistemas de detección de anomalías basados en aprendizaje automático.</p>
+                </div>
+
+                <div class="card reveal">
+                    <div class="card-icon"><i class="fas fa-code"></i></div>
+                    <h3>Desarrollo de Software</h3>
+                    <p>Herramientas de asistencia a la programación que potencian la productividad de los desarrolladores cubanos en la exportación de servicios.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Challenges Section -->
+    <section class="section" id="challenges">
+        <div class="container">
+            <div class="text-center reveal">
+                <h2 class="text-primary">Desafíos Éticos y Sociales</h2>
+            </div>
+
+            <div class="challenges-container">
+                <div class="reveal">
+                    <ul class="challenge-list">
+                        <li>
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>Brecha Digital y Colonialismo de Datos</strong>
+                                <p style="font-size: 0.9rem; margin-top: 5px; opacity: 0.8;">El riesgo de que las grandes corporaciones tecnológicas acaparen los datos y impongan sus modelos culturales y económicos.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-globe-americas"></i>
+                            <div>
+                                <strong>Guerra Cultural y Desinformación</strong>
+                                <p style="font-size: 0.9rem; margin-top: 5px; opacity: 0.8;">El uso de deepfakes y bots para manipular la opinión pública y atacar la soberanía de los pueblos.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <i class="fas fa-user-graduate"></i>
+                            <div>
+                                <strong>Formación con Conciencia Histórica</strong>
+                                <p style="font-size: 0.9rem; margin-top: 5px; opacity: 0.8;">La necesidad urgente de formar informáticos que no solo dominen el código, sino que comprendan el impacto social de sus creaciones.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="proposal-box reveal">
+                    <h3><i class="fas fa-lightbulb" style="margin-right: 10px;"></i>Nuestra Propuesta</h3>
+                    <p style="font-size: 1.1rem; line-height: 1.8;">
+                        No debemos ser meros consumidores de tecnología. La UCI y la juventud cubana tenemos el deber de 
+                        <strong>desarrollar una Inteligencia Artificial con identidad propia</strong>, que utilice nuestros 
+                        propios datos, respete nuestros valores y, sobre todo, sirva para <strong>fortalecer la memoria 
+                        histórica</strong> en lugar de borrarla o distorsionarla.
+                    </p>
+                    <p style="margin-top: 20px; font-size: 0.95rem; opacity: 0.9;">
+                        La tecnología es una herramienta; la revolución está en el propósito con el que la usamos.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="creators">
+                Legna Ivett del Toro | Leslie Arlin Perez | Rafael Tanda Pretel
+            </div>
+            <div class="footer-info">
+                XVII Fórum de Historia de la Universidad de las Ciencias Informáticas (UCI)<br>
+                La Habana, Cuba | 2026<br>
+                <em>"Pensar la historia para construir el futuro"</em>
+            </div>
+            <div class="footer-divider"></div>
+            <div class="copyright">
+                &copy; 2026 UCI. Todos los derechos reservados. Sitio desarrollado con fines académicos.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            <div class="modal-year" id="modal-year"></div>
+            <h3 class="modal-title" id="modal-title"></h3>
+            <p class="modal-desc" id="modal-desc"></p>
+        </div>
+    </div>
+
+    <!-- Floating Buttons -->
+    <div class="floating-btns">
+        <button class="float-btn" id="theme-toggle" onclick="toggleTheme()" title="Cambiar tema">
+            <i class="fas fa-moon"></i>
+        </button>
+        <button class="float-btn" id="back-to-top" onclick="scrollToTop()" title="Volver arriba">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+
+    <script>
+        // --- Three.js Background ---
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            container.appendChild(renderer.domElement);
+
+            // Create a network of particles (Icosahedron wireframe + points)
+            const geometry = new THREE.IcosahedronGeometry(15, 2);
+            const material = new THREE.MeshBasicMaterial({ 
+                color: 0x0a2f44, 
+                wireframe: true, 
+                transparent: true, 
+                opacity: 0.15 
+            });
+            const sphere = new THREE.Mesh(geometry, material);
+            scene.add(sphere);
+
+            // Add particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 300;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 60;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.15,
+                color: 0xe67e22,
+                transparent: true,
+                opacity: 0.6
+            });
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Animation loop
+            let animationId;
+            const animate = () => {
+                animationId = requestAnimationFrame(animate);
+                sphere.rotation.x += 0.001;
+                sphere.rotation.y += 0.002;
+                particlesMesh.rotation.y -= 0.0005;
+                renderer.render(scene, camera);
+            };
+            animate();
+
+            // Handle resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // --- Typewriter Effect ---
+        const typewriterText = "Del pasado a la vanguardia: la IA como herramienta de soberanía tecnológica";
+        const typewriterElement = document.getElementById('typewriter');
+        let charIndex = 0;
+
+        const typeWriter = () => {
+            if (charIndex < typewriterText.length) {
+                typewriterElement.textContent += typewriterText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 50);
+            }
+        };
+
+        // --- Scroll Reveal (Intersection Observer) ---
+        const initScrollReveal = () => {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        };
+
+        // --- Modal Logic ---
+        const timelineData = [
+            { year: "1950", title: "El Test de Turing", desc: "Alan Turing publica 'Computing Machinery and Intelligence', proponiendo el famoso 'Juego de Imitación' para determinar si una máquina puede exhibir un comportamiento inteligente indistinguible del de un ser humano. Este momento marca el inicio filosófico de la búsqueda por la inteligencia artificial." },
+            { year: "1956", title: "Conferencia de Dartmouth", desc: "Organizada por John McCarthy, Marvin Minsky, Nathaniel Rochester y Claude Shannon. En este taller de verano se acuñó por primera vez el término 'Inteligencia Artificial', estableciendo los objetivos y métodos de la nueva disciplina, con un optimismo desmedido sobre su rápido desarrollo." },
+            { year: "1970s", title: "El Invierno de la IA", desc: "Tras las expectativas exageradas de los años 60, las limitaciones computacionales y la complejidad de los problemas del mundo real llevaron a una drástica reducción en la financiación gubernamental (especialmente de DARPA), sumiendo al campo en un período de estancamiento conocido como el 'invierno de la IA'." },
+            { year: "1997", title: "Deep Blue vs Kasparov", desc: "La supercomputadora Deep Blue, desarrollada por IBM, derrotó al campeón mundial de ajedrez Garry Kasparov. Fue un hito simbólico que demostró la capacidad de las máquinas para superar a los humanos en tareas de cálculo y búsqueda simbólica altamente estructuradas." },
+            { year: "2012", title: "Revolución del Deep Learning", desc: "La red neuronal AlexNet, desarrollada por Geoffrey Hinton y su equipo, ganó el concurso ImageNet con un margen sin precedentes. Este evento marcó el renacimiento de las redes neuronales profundas, impulsado por el aumento de la potencia de cómputo (GPUs) y la disponibilidad de grandes volúmenes de datos." },
+            { year: "2020s", title: "Era de la IA Generativa", desc: "La aparición de modelos de lenguaje de gran escala (LLMs) y modelos de difusión transformó la interacción humano-computadora. La IA ya no solo clasifica o predice, sino que genera texto, imágenes, código y audio, planteando nuevos desafíos éticos, laborales y de desinformación a nivel global." },
+            { year: "2024", title: "IA con Soberanía en Cuba", desc: "La Universidad de las Ciencias Informáticas (UCI) y centros de investigación cubanos consolidan los primeros proyectos nacionales de IA aplicados a la salud (diagnóstico por imágenes), la agricultura de precisión y la preservación del patrimonio, reafirmando el compromiso con una tecnología con identidad y valores propios." }
+        ];
+
+        const openModal = (index) => {
+            const data = timelineData[index];
+            document.getElementById('modal-year').textContent = data.year;
+            document.getElementById('modal-title').textContent = data.title;
+            document.getElementById('modal-desc').textContent = data.desc;
+            document.getElementById('modal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        };
+
+        const closeModal = () => {
+            document.getElementById('modal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        };
+
+        // Close modal on outside click
+        document.getElementById('modal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal')) {
+                closeModal();
+            }
+        });
+
+        // --- Floating Buttons Logic ---
+        const backToTopBtn = document.getElementById('back-to-top');
+        const themeToggleBtn = document.getElementById('theme-toggle');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) {
+                backToTopBtn.classList.add('visible');
+            } else {
+                backToTopBtn.classList.remove('visible');
+            }
+        });
+
+        const scrollToTop = () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // --- Dark Mode Toggle ---
+        const toggleTheme = () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            
+            const icon = themeToggleBtn.querySelector('i');
+            if (newTheme === 'dark') {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            }
+        };
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initThreeJS();
+            setTimeout(typeWriter, 500);
+            initScrollReveal();
+        });
+
+        // Keyboard accessibility for modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
+
